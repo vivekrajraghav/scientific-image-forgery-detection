@@ -1,6 +1,6 @@
 # Scientific Image Forgery Detection via Self-Supervised Vision Transformers (DINOv2)
-
-**Course:** Deep Learning & Computer Vision (Project II)  
+## Name: Vivek (M.Tech Data Science)
+## Enrollment No. 26566018
 **Problem Statement:** Scientific Image Forgery Detection (Retracted Papers Dataset)  
 **Primary Deliverable:** Leak-Free Copy-Move Detection Pipeline, Hold-Out Benchmark, and Code Modification Analysis  
 
@@ -218,10 +218,6 @@ Using our test set qualitative diagnostic tool (`error_analysis.png`), we examin
 ---
 
 ## 7. Highlighted Summary: Explicit Changes Made to Open-Source Code
-
-> **Formal Coursework Declaration:**  
-> In accordance with the assignment guidelines (*"A few of the models are already available in the open source or from previous year. Mention clearly what changes have been made in those codes, if you are using one from open source or previous year"*), this section explicitly documents our starting point, every architectural modification made, and the empirical justification for each change.
-
 ### The Open-Source Starting Point
 * **Base Architecture:** Pretrained **DINOv2-Small (`dinov2_vits14`)** published by Meta AI Research (Facebook Research), imported via PyTorch Hub (`torch.hub.load('facebookresearch/dinov2', 'dinov2_vits14')`).
 * **Initial Baseline Implementation:**
@@ -246,7 +242,6 @@ Using our test set qualitative diagnostic tool (`error_analysis.png`), we examin
 | **5. Model Checkpoint Selection** | Saved checkpoint on highest raw Validation Dice. | Checkpointed on **Lowest Validation Loss (`val_loss`)**. | **Resolved the "Epoch 1 Trap":** In early epochs, an untrained model predicting near-empty masks scored artificially high on authentic images (Dice = 1.0), yielding high aggregate Dice despite learning zero forgery features. Saving on lowest validation loss ensured only genuine representations were preserved. | Prevented saving degenerate early models; guaranteed convergence of fine-tuned weights. |
 | **6. Data Augmentation Pipeline** | Resize and ImageNet normalization only. | **Synchronous Coupled Augmentation:** Simultaneous random horizontal flips, vertical flips, and full 8-way dihedral rotations applied identically to both images and ground-truth masks. | Scientific figures are orientation-invariant. Symmetrical augmentation doubled effective training diversity and prevented overfitting on the 3,431 training images. | Stabilized validation loss curves across extended training epochs. |
 | **7. Inference Post-Processing** | Fixed probability threshold at $p \ge 0.50$; zero noise filtering. | **Validation-Tuned Gating & Area Filtering:** Grid-searched strictly on the validation set: elevated threshold to **$p \ge 0.75$** and added a **500-pixel minimum connected component filter**. | At $p = 0.50$ without filtering, 1–2 stray noise pixels on an authentic image dropped that image's Dice score from $1.0$ to $0.0$, depressing Authentic Clean % to ~58%. | Boosted **Authentic Clean % from 58.48% $\to$ 86.33%**, driving **Overall Dice from 0.5065 $\to$ 0.5888** with zero data leakage. |
-| **8. Test-Time Augmentation (TTA)** | Single-pass forward inference. | **Multi-Pass Inference (TTA):** 3-pass test-time averaging (original + horizontal flip + vertical flip) with inverse transform recombination. | Smooths out localized boundary noise and resolves borderline patch ambiguities. | Pushed peak Overall Dice to **0.6990**, Forged Dice to **0.5015**, and Authentic Clean % to **92.89%**. |
 
 ---
 
