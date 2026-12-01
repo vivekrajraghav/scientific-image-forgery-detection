@@ -1,8 +1,9 @@
 # Scientific Image Forgery Detection via Self-Supervised Vision Transformers (DINOv2)
 **Task:** Pixel-Level Copy-Move Forgery Localization & Image-Level Tamper Classification  
 **Target Domain:** Biomedical & Scientific Figures (~2,000 Retracted Papers)  
+**Try Working Model Here:** [Scientific Image Forgery Detection](https://scientific-image-forgery-detection-model.streamlit.app) <br>
 **Primary Dataset Benchmark:** [Recod.ai/LUC Scientific Image Forgery Detection](https://www.kaggle.com/competitions/recodai-luc-scientific-image-forgery-detection)  
-**My Kaggle Notebook Link:** [Scientific Image Forgery Detection](https://www.kaggle.com/code/vivekrajraghav/scientific-image-forgery-detection)
+**My Kaggle Notebook Link:** [Kaggle NB](https://www.kaggle.com/code/vivekrajraghav/scientific-image-forgery-detection)
 
 ---
 
