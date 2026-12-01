@@ -17,7 +17,7 @@ st.set_page_config(
 )
 
 IMG_SIZE = 518
-MODEL_PATH = "mod3_highres518_best.pth"
+MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mod3_highres518_best.pth")
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
