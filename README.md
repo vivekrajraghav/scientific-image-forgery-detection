@@ -1,14 +1,15 @@
 # Scientific Image Forgery Detection via Self-Supervised Vision Transformers (DINOv2)
-
-**Course Project:** Deep Learning & Computer Vision (Project II)  
+## Name:  Vivek (M.Tech Data Science)
+## Enrollment no. 26566018
 **Task:** Pixel-Level Copy-Move Forgery Localization & Image-Level Tamper Classification  
 **Target Domain:** Biomedical & Scientific Figures (~2,000 Retracted Papers)  
 **Primary Dataset Benchmark:** [Recod.ai/LUC Scientific Image Forgery Detection](https://www.kaggle.com/competitions/recodai-luc-scientific-image-forgery-detection)  
+**My Kaggle Notebook Link:** [Scientific Image Forgery Detection](https://www.kaggle.com/code/vivekrajraghav/scientific-image-forgery-detection)
 
 ---
 
 ## 📌 Table of Contents
-1. [Project Overview & Motivation](#1-project-overview--motivation)
+1. [Project Overview](#1-project-overview)
 2. [Dataset Insights & The Extreme Imbalance Problem](#2-dataset-insights--the-extreme-imbalance-problem)
 3. [Step-by-Step Project Journey (Chronological How & Why)](#3-step-by-step-project-journey-chronological-how--why)
    - [Step 1: Leak-Free Visual Hash Splitting](#step-1-leak-free-visual-hash-splitting)
@@ -26,7 +27,7 @@
 
 ---
 
-## 1. Project Overview & Motivation
+## 1. Project Overview
 
 Scientific image duplication—specifically copy-move forgery where Western blot bands, gel electrophoresis lanes, or microscopy cells are cloned or duplicated across panels—is one of the most common and damaging forms of scientific misconduct, leading directly to paper retractions across premier scientific journal publishers.
 
@@ -82,7 +83,7 @@ To prevent metric distortion from authentic background dominance, we implemented
    * **Decoupled Reporting:** We report **Overall Dice** alongside **Forged-only Dice** so that authentic 1.0 scores cannot mask poor localization performance.
    * **Authentic Clean %:** Tracks the percentage of authentic images with zero false-positive pixels.
 2. **Image-Level Flagging (Classification):**
-   * Tracked **Accuracy, Precision, Recall, F1-Score, and ROC-AUC** using the maximum predicted pixel confidence in each image ($\max(P)$).
+   * Tracked **Accuracy, Precision, Recall, F1-Score, and ROC-AUC** using the maximum predicted pixel confidence in each image (`max(P)`).
 
 ---
 
@@ -139,7 +140,7 @@ To evaluate the upper performance ceiling and detect ultra-small (<0.75% area) m
 1. **Native DINOv2 Resolution ($518 \times 518$):** Scaled to a $37 \times 37$ patch grid (1,369 tokens)—matching DINOv2's exact pretraining resolution with zero positional embedding interpolation (5.36× denser than 224px baseline).
 2. **Deeper Backbone Fine-Tuning:** Unfroze the **last 4 Transformer blocks** with FP16 Automatic Mixed Precision (`torch.amp.autocast`), gradient accumulation (`accum_steps = 2`), and a gentle `5e-5` learning rate across 10 epochs.
 3. **Full 8-Way Dihedral Augmentation:** Added random $90^\circ, 180^\circ, 270^\circ$ rotations (`torch.rot90`) alongside horizontal and vertical flips.
-4. **3-Pass Test-Time Augmentation (TTA):** Averaged inference predictions across Original, Horizontal Flip, and Vertical Flip views (`collect_predictions_tta`), followed by validation-tuned post-processing ($\text{th}=0.60, \text{min\_pixels}=300$).
+4. **3-Pass Test-Time Augmentation (TTA):** Averaged inference predictions across Original, Horizontal Flip, and Vertical Flip views (`collect_predictions_tta`), followed by validation-tuned post-processing (`th=0.60`, `min_pixels=300`).
 * **Impact on Test Set:** Pushed **Overall Dice to 0.6884**, **Forged Dice to 0.4885**, **Authentic Clean % to 92.13%**, and **Image AUC to 0.9162**.
 
 ---
@@ -200,10 +201,6 @@ To inspect model behavior qualitatively, predictions from the winning pipeline w
 ---
 
 ## 7. Summary of Modifications to Open-Source Code (For Professor's Evaluation)
-
-> **Mandatory Assignment Requirement:**  
-> *"A few of the models are already available in the open source or from previous year. Mention clearly what changes have been made in those codes, if you are using one from open source or previous year."*
-
 ### 7.1 Baseline Model Provenance & Starting Point
 * **Base Architecture Source:** Pretrained **DINOv2-Small (`dinov2_vits14`)** published by Meta AI Research (Facebook Research), accessed via PyTorch Hub (`torch.hub.load('facebookresearch/dinov2', 'dinov2_vits14')`).
 * **Original Open-Source Baseline Configuration:**
@@ -221,7 +218,7 @@ To inspect model behavior qualitatively, predictions from the winning pipeline w
 | :--- | :--- | :--- | :--- | :--- |
 | **1. Input Resolution** | $224 \times 224$ px ($16 \times 16$ patch grid). | **$336 \times 336$ px** ($24 \times 24$ grid) and **$518 \times 518$ px** ($37 \times 37$ grid). | Western blot bands and microscopy cell forgeries are tiny (median forged area is only **2.71%** of image). At 224px, subtle duplications collapse into sub-token blurs. | Spatial detail increased by $2.25\times$ to $5.36\times$, preserving thin lane boundaries. |
 | **2. Feature Representation & Self-Similarity** | Only uses local features from DINOv2 patch tokens passed through standard $3 \times 3$ convolutions. | **Custom Intra-Image Cosine Self-Similarity Module (`SelfSimilarityHead`):** Computes pairwise dot product across all patch tokens (`torch.bmm`), applies spatial neighborhood masking ($d \le 2.0$), extracts top-8 non-local match scores per patch, and concatenates them with ViT embeddings (384 + 8 = 392 channels). | Copy-move forgery duplicates content *across different locations in the same image*. Standard local convolutions are spatially blind to distant copies. Pairwise cosine similarity directly exposes cloned structures regardless of distance. | Directly enables detection of distant clones; lifted raw Forged Dice from **0.0076 $\to$ 0.3566**. |
-| **3. Training Loss Function** | Pure `BCEWithLogitsLoss()`. | **Compound `BCEDiceLoss`:** $0.5 \cdot \mathcal{L}_{\text{BCE}} + 0.5 \cdot \mathcal{L}_{\text{SoftDice}}$. | Because $>97\%$ of pixels are authentic background, pure BCE suffers from catastrophic background collapse (predicting all zeros still yields 97%+ accuracy). Soft Dice directly penalizes boundary misalignment and forces non-zero predictions on small regions. | Eliminated the all-zero prediction trap; prevented gradient starvation on small masks. |
+| **3. Training Loss Function** | Pure `BCEWithLogitsLoss()`. | **Compound `BCEDiceLoss`:** 0.5 · L<sub>BCE</sub> + 0.5 · L<sub>SoftDice</sub> | Because >97% of pixels are authentic background, pure BCE suffers from catastrophic background collapse (predicting all zeros still yields 97%+ accuracy). Soft Dice directly penalizes boundary misalignment and forces non-zero predictions on small regions. | Eliminated the all-zero prediction trap; prevented gradient starvation on small masks. |
 | **4. Backbone Training Strategy** | 100% Frozen backbone (`param.requires_grad = False` throughout). | **Targeted Partial Fine-Tuning:** Unfroze the **final 2 and 4 ViT Transformer blocks** + `norm` layer using **Differential Learning Rates** ($5\times 10^{-5}$ to $10^{-4}$ for encoder, $10^{-3}$ for decoder) and **Cosine Annealing**. | DINOv2 was pre-trained on natural photographic images (LVD-142M). Biomedical scientific figures (grayscale gels, blot noise, fluorescent microscopy) have starkly different domain statistics. Unfreezing high-level self-attention layers adapts the model to scientific artifacts. | **Largest single breakthrough:** Lifted Forged Dice to **0.4885**, and Image-Level AUC from **0.5322 $\to$ 0.9162**. |
 | **5. Model Checkpointing Logic** | Checkpointed on highest raw Validation Dice. | Checkpointed on **Lowest Validation Loss (`val_loss`)**. | **Resolved the "Epoch 1 Trap":** In early epochs, an untrained model predicting near-empty masks scored artificially high on authentic images (Dice = 1.0), yielding high aggregate Dice despite learning zero forgery features. Saving on lowest validation loss ensured only genuine representations were preserved. | Prevented saving degenerate early models; guaranteed convergence of fine-tuned weights. |
 | **6. Data Augmentation Pipeline** | Resize and ImageNet normalization only. | **Synchronous Coupled Augmentation:** Simultaneous random horizontal flips, vertical flips, and full 8-way dihedral rotations (`torch.rot90`) applied identically to both images and ground-truth masks. | Scientific figures are rotation- and orientation-invariant. Symmetrical augmentation multiplied effective training diversity and prevented overfitting on the 3,431 training images. | Stabilized validation loss curves across extended training epochs. |
