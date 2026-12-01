@@ -1,6 +1,4 @@
 # Scientific Image Forgery Detection via Self-Supervised Vision Transformers (DINOv2)
-## Name:  Vivek (M.Tech Data Science)
-## Enrollment no. 26566018
 **Task:** Pixel-Level Copy-Move Forgery Localization & Image-Level Tamper Classification  
 **Target Domain:** Biomedical & Scientific Figures (~2,000 Retracted Papers)  
 **Primary Dataset Benchmark:** [Recod.ai/LUC Scientific Image Forgery Detection](https://www.kaggle.com/competitions/recodai-luc-scientific-image-forgery-detection)  
